@@ -24,32 +24,50 @@ const LINE =
 
 // Validation guard: the gate requires /output/entry.txt to be UTF-8 text
 // of 1-200 characters, a single sentence, and not only whitespace. Fail
-// loudly instead of writing an invalid entry.
-function validateLine(line: string): void {
+// loudly instead of writing an invalid entry. Each rule lives in its own
+// small check so a failing rule names itself, and validateLine composes
+// them in the order a reader would reason about the line.
+function checkNotBlank(line: string): void {
   if (line.trim().length === 0) {
     throw new Error("invalid entry: line is only whitespace");
   }
   if (line !== line.trim()) {
     throw new Error("invalid entry: line has leading or trailing whitespace");
   }
+  if (line.includes("\n")) {
+    throw new Error("invalid entry: line must not contain a newline");
+  }
+}
+
+function checkLength(line: string): void {
   if (line.length < 1 || line.length > 200) {
     throw new Error(
       `invalid entry: line is ${line.length} characters, must be 1-200`,
     );
   }
-  if (line.includes("\n")) {
-    throw new Error("invalid entry: line must not contain a newline");
-  }
-  // UTF-8 round-trip: the line must survive an encode/decode unchanged.
-  if (Buffer.from(line, "utf8").toString("utf8") !== line) {
-    throw new Error("invalid entry: line is not clean UTF-8 text");
-  }
+}
+
+function checkSingleSentence(line: string): void {
   const terminalPunctuation = (line.match(/[.!?]/g) ?? []).length;
   if (terminalPunctuation !== 1) {
     throw new Error(
       "invalid entry: line must be a single sentence with exactly one terminal punctuation mark",
     );
   }
+}
+
+function checkUtf8RoundTrip(line: string): void {
+  // UTF-8 round-trip: the line must survive an encode/decode unchanged.
+  if (Buffer.from(line, "utf8").toString("utf8") !== line) {
+    throw new Error("invalid entry: line is not clean UTF-8 text");
+  }
+}
+
+function validateLine(line: string): void {
+  checkNotBlank(line);
+  checkLength(line);
+  checkSingleSentence(line);
+  checkUtf8RoundTrip(line);
 }
 
 // Write the validated line and read it back, confirming the file on disk
@@ -67,10 +85,17 @@ function writeEntry(line: string): void {
   }
 }
 
-try {
+// Entry point: validate, then write. Returns an exit code so the caller
+// decides how to exit, and keeps the top level to a single call.
+function main(): number {
   validateLine(LINE);
   writeEntry(LINE);
+  return 0;
+}
+
+try {
+  process.exitCode = main();
 } catch (err) {
   console.error(err instanceof Error ? err.message : String(err));
-  process.exit(1);
+  process.exitCode = 1;
 }
