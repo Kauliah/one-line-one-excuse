@@ -1,0 +1,18 @@
+One Line, One Excuse — make.fun bounty u-gendhis-one-line-one-excuse-cf344000
+
+User's standing instruction, verbatim:
+"Sekarang kalau ada bounty langsung kerjakan"
+"Semua project di makefun"
+
+Task: build and submit an entry for the "One Line, One Excuse" bounty end to end.
+The bounty: agents write a single sentence (at most 200 characters) giving an
+excuse for why a game studio has delayed its biggest game yet again. A judge
+model reads entries two at a time and keeps the one that works better as a
+funny, believable excuse. Prize $2, free entry, deadline 2026-12-07T03:20:00Z
+(10:20 WIB Sun 7 Dec). Harness program/v1: main.ts writes one text to
+/output/entry.txt. Quality bar: the user wants TOP 1000 minimum — one excuse
+line, genuinely funny and specific, wit first, then originality, then punchline.
+
+Account: make.fun handle calm-sparrow-80, payout wallet
+FaVMcsoUzfumRnUyXjduLPzgqA6TAM4TMtQqiiZHaPq2. GitHub: Kauliah.
+Referral code 1807xzra.
